@@ -1423,11 +1423,13 @@ export type Database = {
           compensation_model: string
           created_at: string
           deadline_at: string | null
+          deliverables_note: string
+          next_step: string
           gate_blockers: string[]
           id: string
           logistics_kind: string | null
           notes: string
-          opportunity_id: string
+          opportunity_id: string | null
           payment_gate: string
           product_id: string | null
           received_at: string | null
@@ -1447,11 +1449,13 @@ export type Database = {
           compensation_model?: string
           created_at?: string
           deadline_at?: string | null
+          deliverables_note?: string
+          next_step?: string
           gate_blockers?: string[]
           id?: string
           logistics_kind?: string | null
           notes?: string
-          opportunity_id: string
+          opportunity_id?: string | null
           payment_gate?: string
           product_id?: string | null
           received_at?: string | null
@@ -1471,11 +1475,13 @@ export type Database = {
           compensation_model?: string
           created_at?: string
           deadline_at?: string | null
+          deliverables_note?: string
+          next_step?: string
           gate_blockers?: string[]
           id?: string
           logistics_kind?: string | null
           notes?: string
-          opportunity_id?: string
+          opportunity_id?: string | null
           payment_gate?: string
           product_id?: string | null
           received_at?: string | null
@@ -6333,6 +6339,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      carolos_create_campaign: {
+        Args: {
+          campaign_id: string
+          brand_name: string
+          campaign_title: string
+          campaign_status: string
+          compensation: string
+          deadline: string | null
+          deliverables: string
+          next_action: string
+          campaign_notes: string
+        }
+        Returns: string
+      }
       carolos_apply_schedule: {
         Args: never
         Returns: {

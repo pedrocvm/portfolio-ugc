@@ -14,14 +14,13 @@ Antes de tocar na área privada, leia `.carolos-devlog/CURRENT_STATE.md`.
 
 O CarolOS foi deliberadamente reduzido.
 
-A experiência privada tem apenas:
+A experiência privada tem três áreas:
 
 1. **Conteúdo**
-2. **O site**
+2. **Campanhas**, com produção de trabalhos confirmados, parcelas, recebimentos e metas
+3. **O site**
 
-CRM, Gmail, Conversas, Follow-ups, Marcas, Oportunidades, Prospecção, Clientes, Cases comerciais, Documentos comerciais, Funil, Produção comercial, Dinheiro, pricing, rights, upsell e a antiga Carol AI global **não fazem parte do produto atual**.
-
-Não ressuscite essas áreas sem uma decisão explícita do Pedro baseada em uso real.
+O pedido de 12/12/2026 autorizou campanhas e financeiro. Inbox, prospecção, funil, pricing, direitos, upsell e Carol AI global continuam fora da navegação. As parcelas da campanha são a fonte do financeiro. Receita em uma moeda jamais é somada à de outra, e permutas e reembolsos ficam fora do total de receita.
 
 Código e migrations históricas podem permanecer quando removê-los acrescentar risco sem valor. Eles não podem voltar a governar navegação, scheduler ou estratégia.
 
@@ -31,9 +30,9 @@ A estratégia atual vive em `modules/content-brain/`.
 
 Regras obrigatórias:
 
-- temas centrais são dados em `content_pillar`; iniciais UGC como fonte de renda, Braga a fundo, Casa e rotina, Sobre mim;
+- temas centrais são dados em `content_pillar`; UGC Tech Canvas é o foco atual, com temas anteriores preservados para o histórico;
 - classificação atual de referências usa Tema central, Assunto, Zona e Formato; Z1 Atração, Z2 Retenção, Z3 Conexão, Z4 Comunidade;
-- Tech UGC e Canvas UGC são modalidades comerciais, não formatos;
+- UGC Tech Canvas é um único recorte editorial e comercial para apps e software;
 - foco comercial: SaaS e apps que atendem negócios locais;
 - 3 posts por semana é a capacidade padrão;
 - documentar a jornada, não transformar a Carol em professora de creators;

@@ -11,9 +11,10 @@ Next.js App Router + TypeScript + Supabase, com deploy na Vercel.
 
 O CarolOS foi reduzido de propósito.
 
-A Carol não usava o CRM, inbox, prospecção, funil, dinheiro, pricing, direitos ou a operação comercial que existia antes. Essas superfícies saíram do produto. O que continua é o que ela realmente usa ou decidiu usar agora.
+O produto cobre o trabalho editorial e as campanhas confirmadas da Carol.
 
-- **Conteúdo** com calendário semanal, Kanban diário e referências salvas;
+- **Conteúdo** com calendário semanal, Kanban diário, referências e pontos de partida para roteiros de UGC Tech Canvas.
+- **Campanhas** com entregáveis, próxima ação e peças vinculadas. O financeiro registra parcelas, recebimentos e metas, separando receitas por moeda de permutas e reembolsos.
 - **O site** com editor, biblioteca de mídia e links do portfólio público.
 
 Não reintroduza uma área antiga só porque o código histórico ainda existe. Uma feature volta apenas depois de existir uso real para ela.
@@ -22,9 +23,9 @@ Não reintroduza uma área antiga só porque o código histórico ainda existe. 
 
 O gerenciador atual usa `content_board_item` e temas centrais gerenciáveis em `content_pillar`. A Carol pode adicionar temas sem novo deploy.
 
-Os quatro temas iniciais são UGC como fonte de renda, Braga a fundo, Casa e rotina e Sobre mim. Cada aplicação de referência define **Tema central, Assunto, Zona e Formato** antes do refinamento do gancho e do roteiro.
+UGC Tech Canvas é o recorte editorial atual da Carol. O histórico mantém os temas usados nas peças antigas. Cada aplicação de referência define **Tema central, Assunto, Zona e Formato** antes do refinamento do gancho e do roteiro.
 
-As zonas são Z1 Atração, Z2 Retenção, Z3 Conexão e Z4 Comunidade. Elas descrevem a função do conteúdo no perfil pessoal. Tech UGC e Canvas UGC são modalidades comerciais, com foco em SaaS e aplicativos para negócios locais.
+As zonas são Z1 Atração, Z2 Retenção, Z3 Conexão e Z4 Comunidade. Elas descrevem a função do conteúdo no perfil pessoal. UGC Tech Canvas orienta as demonstrações, bastidores e cases de apps e software. O formato descreve como a peça é apresentada.
 
 Referências analisadas permanecem na área de referências. A Carol revisa a proposta, escolhe a data e cria um rascunho na etapa Ideia. A importação não publica nem preenche o calendário automaticamente.
 
@@ -72,7 +73,8 @@ npm run eval:content
 app/
   page.tsx, contato/            portfólio público
   dashboard/(app)/
-    content/                    CarolOS atual
+    content/                    Conteúdo e referências
+    campaigns/                  Campanhas confirmadas e financeiro
     site/                       editor do site público
   api/
     integrations/instagram/     OAuth, callbacks e webhook da Meta

@@ -11,7 +11,7 @@ type ContentDb = SupabaseClient<any>;
 const contentDb = async () => (await supabaseServer()) as unknown as ContentDb;
 
 const ITEM_SELECT =
-  'id, pillar_id, format, subject, script, scheduled_for, stage, position, created_at, updated_at, pillar:content_pillar(id, name, position, active)';
+  'id, pillar_id, collaboration_id, format, subject, script, scheduled_for, stage, position, created_at, updated_at, pillar:content_pillar(id, name, position, active)';
 
 type RawPillar = {
   id: string;
@@ -23,6 +23,7 @@ type RawPillar = {
 type RawContentBoardItem = {
   id: string;
   pillar_id: string | null;
+  collaboration_id: string | null;
   format: string;
   subject: string;
   script: string;
@@ -37,6 +38,7 @@ type RawContentBoardItem = {
 const toItem = (row: RawContentBoardItem): ContentBoardItem => ({
   id: row.id,
   pillarId: row.pillar_id ?? '',
+  campaignId: row.collaboration_id,
   pillarName: row.pillar?.name ?? 'Pilar não definido',
   format: row.format,
   subject: row.subject,
@@ -130,9 +132,18 @@ export async function listContentBoard(input: {
   return ((data ?? []) as unknown as RawContentBoardItem[]).map(toItem);
 }
 
+export async function listCampaignContent(campaignId: string): Promise<ContentBoardItem[]> {
+  const db = await contentDb();
+  const { data, error } = await db.from('content_board_item').select(ITEM_SELECT)
+    .eq('collaboration_id', campaignId).order('scheduled_for').order('position');
+  if (error) throw new Error('Não foi possível carregar as peças da campanha.');
+  return (data as unknown as RawContentBoardItem[]).map(toItem);
+}
+
 export async function saveContentBoardItem(input: {
   id?: string;
   pillarId: string;
+  campaignId?: string | null;
   format: string;
   subject: string;
   script: string;
@@ -143,6 +154,7 @@ export async function saveContentBoardItem(input: {
 
   const row = {
     pillar_id: input.pillarId,
+    ...(input.campaignId !== undefined ? { collaboration_id: input.campaignId } : {}),
     format: input.format.trim(),
     subject: input.subject.trim(),
     script: input.script,

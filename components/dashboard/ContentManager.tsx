@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -9,6 +10,7 @@ import {
   removeContentCard,
   saveContentCard,
 } from '@/app/dashboard/content-manager-actions';
+import { CAMPAIGN_STEPS, hasDeliveryDue, isOpenCampaign, shortDate, type Campaign } from '@/modules/campaigns/domain';
 import Spinner from '@/components/dashboard/Spinner';
 import { useBoardDrag } from '@/components/dashboard/useBoardDrag';
 import {
@@ -16,6 +18,7 @@ import {
   CONTENT_ZONES,
   EMPTY_SCRIPT,
   STAGE_KEYS,
+  TECH_CANVAS_STARTERS,
   parseScript,
   scriptLines,
   serializeScript,
@@ -27,6 +30,7 @@ import {
   type ContentStage,
   type ContentZone,
   type ScriptDoc,
+  type TechCanvasStarter,
 } from '@/modules/content-board/domain';
 
 type View = 'week' | 'day';
@@ -164,8 +168,10 @@ function NextTaskBanner({
   item,
   today,
   onOpen,
+  campaign,
 }: {
   item: ContentBoardItem;
+  campaign?: string;
   today: string;
   onOpen: () => void;
 }) {
@@ -183,7 +189,7 @@ function NextTaskBanner({
         <span className="cmNextLabel">Próxima tarefa · {quando}</span>
         <strong>{item.subject}</strong>
         <p>
-          {item.pillarName} · {stageLabel(item.stage)}
+          {item.pillarName} · {stageLabel(item.stage)}{campaign ? ` · ${campaign}` : ''}
         </p>
       </div>
 
@@ -290,12 +296,18 @@ function Editor({
   item,
   date,
   pillars,
+  campaigns,
+  initialCampaignId,
+  starter,
   onClose,
   onSaved,
 }: {
   item: ContentBoardItem | null;
   date: string;
   pillars: ContentPillar[];
+  campaigns: Campaign[];
+  initialCampaignId: string | null;
+  starter: TechCanvasStarter | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -303,8 +315,9 @@ function Editor({
   const [pillarId, setPillarId] = useState(item?.pillarId || pillars[0]?.id || '');
   const [format, setFormat] = useState(item?.format ?? '');
   const [subject, setSubject] = useState(item?.subject ?? '');
+  const [campaignId, setCampaignId] = useState(item?.campaignId ?? initialCampaignId ?? '');
   const [doc, setDoc] = useState<ScriptDoc>(() =>
-    item ? parseScript(item.script) : EMPTY_SCRIPT,
+    item ? parseScript(item.script) : starter ? { ...EMPTY_SCRIPT, zone: starter.zone, structure: starter.structure } : EMPTY_SCRIPT,
   );
   // Quem abre uma peça que já tem roteiro quase sempre vai gravá-la, não
   // reescrevê-la. Quem abre uma vazia só pode escrever.
@@ -330,6 +343,7 @@ function Editor({
       void saveContentCard({
         id: item?.id,
         pillarId,
+        campaignId: campaignId || null,
         format,
         subject,
         script: serializeScript(doc),
@@ -371,7 +385,7 @@ function Editor({
         <header className="cmEditorHead">
           <div>
             <span className="cmEyebrow">{item ? 'Editar conteúdo' : 'Novo conteúdo'}</span>
-            <h2>{item?.subject || 'Planejar peça'}</h2>
+            <h2>{item?.subject || starter?.title || 'Planejar peça'}</h2>
             <span className="cmBadges">
               {doc.zone ? <ZoneBadge zone={doc.zone} /> : null}
               {format.trim() ? <span className="cmBadge cmFormat">{format.trim()}</span> : null}
@@ -428,6 +442,17 @@ function Editor({
                 autoFocus
               />
             </Field>
+
+            {campaigns.length > 0 && (
+              <Field label="Destino">
+                <select value={campaignId} onChange={(event) => setCampaignId(event.target.value)}>
+                  <option value="">Perfil da Carol</option>
+                  {campaigns.filter((campaign) => isOpenCampaign(campaign) || campaign.id === campaignId).map((campaign) => (
+                    <option key={campaign.id} value={campaign.id}>{campaign.title}</option>
+                  ))}
+                </select>
+              </Field>
+            )}
 
             <Field label="Data" wide={false}>
               <input
@@ -785,12 +810,20 @@ export default function ContentManager({
   items,
   pillars,
   nextItem,
+  campaigns,
+  initialCampaignId,
+  initialPiece,
+  today,
   view,
   selectedDate,
 }: {
   items: ContentBoardItem[];
   pillars: ContentPillar[];
   nextItem: ContentBoardItem | null;
+  campaigns: Campaign[];
+  initialCampaignId: string | null;
+  initialPiece?: ContentBoardItem;
+  today: string;
   view: View;
   selectedDate: string;
 }) {
@@ -798,7 +831,8 @@ export default function ContentManager({
   const [activeView, setActiveView] = useState<View>(view);
   const [activeDate, setActiveDate] = useState(selectedDate);
   const [localPillars, setLocalPillars] = useState(pillars);
-  const [editing, setEditing] = useState<ContentBoardItem | null | undefined>(undefined);
+  const [editing, setEditing] = useState<ContentBoardItem | null | undefined>(initialPiece ?? (initialCampaignId ? null : undefined));
+  const [starter, setStarter] = useState<TechCanvasStarter | null>(null);
   const [managingPillars, setManagingPillars] = useState(false);
   const [editorDate, setEditorDate] = useState(selectedDate);
   const [moveError, setMoveError] = useState('');
@@ -869,12 +903,16 @@ export default function ContentManager({
     });
   };
 
-  const openNew = (date = activeDate) => {
+  const openNew = (date = activeDate, template: TechCanvasStarter | null = null) => {
+    setStarter(template);
     setEditorDate(date);
     setEditing(null);
   };
 
-  const closeEditor = () => setEditing(undefined);
+  const closeEditor = () => {
+    setEditing(undefined);
+    if (initialCampaignId || initialPiece) router.replace(href(activeView, activeDate), { scroll: false });
+  };
 
   const saved = () => {
     closeEditor();
@@ -895,7 +933,11 @@ export default function ContentManager({
     activeView === 'week' ? addDays(loadedStart, -7) : addDays(activeDate, -1);
   const nextDate =
     activeView === 'week' ? addDays(loadedStart, 7) : addDays(activeDate, 1);
-  const today = toIso(new Date());
+  const weekFocus = items.filter((row) => row.stage !== 'published' && !row.campaignId).slice(0, 3);
+  const scheduledDeliveries = campaigns.filter((campaign) => hasDeliveryDue(campaign) && campaign.deadline);
+  const overdue = scheduledDeliveries.filter((campaign) => campaign.deadline && campaign.deadline < today);
+  const dueToday = scheduledDeliveries.filter((campaign) => campaign.deadline === today);
+  const urgent = [overdue[0], dueToday[0]].filter((campaign): campaign is Campaign => !!campaign);
 
   return (
     <div className="cm" data-navigating={loadingWeek || undefined}>
@@ -922,8 +964,43 @@ export default function ContentManager({
       </header>
 
       {nextItem ? (
-        <NextTaskBanner item={nextItem} today={today} onOpen={() => setEditing(nextItem)} />
+        <NextTaskBanner item={nextItem} today={today} onOpen={() => setEditing(nextItem)}
+          campaign={campaigns.find((row) => row.id === nextItem.campaignId)?.title} />
       ) : null}
+
+      {urgent.map((delivery) => (
+        <Link key={delivery.id} className="cpDeliveryCue" href={`/dashboard/campaigns/${delivery.id}`}>
+          <span>{delivery.deadline === today ? 'Entrega hoje' : 'Entrega atrasada'}</span>
+          <strong>{delivery.title}</strong>
+          <span>{delivery.nextStep || CAMPAIGN_STEPS[delivery.status][1]}</span>
+        </Link>
+      ))}
+
+      {activeView === 'week' && (
+        <section className="cpEditorial" aria-labelledby="editorial-focus">
+          <div className="cpSectionHead">
+            <h2 id="editorial-focus">Foco da semana</h2>
+            <span className="cpMeta">Perfil da Carol</span>
+          </div>
+          {weekFocus.length ? (
+            <ol>
+              {weekFocus.map((row) => (
+                <li key={row.id}><button type="button" onClick={() => setEditing(row)}>
+                  <strong>{row.subject}</strong>
+                  <span>{shortDate(row.scheduledFor)} · {stageLabel(row.stage)}</span>
+                </button></li>
+              ))}
+            </ol>
+          ) : <p className="cpDescription">Escolha um ponto de partida para a próxima pauta Tech Canvas.</p>}
+          <div className="cpStarters" aria-label="Pontos de partida para roteiro">
+            {TECH_CANVAS_STARTERS.map((template) => (
+              <button type="button" key={template.title} className="cmGhostBtn" onClick={() => openNew(activeDate, template)}>
+                {template.title}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="cmToolbar">
         <div className="cmViewSwitch" aria-label="Visualização">
@@ -964,6 +1041,7 @@ export default function ContentManager({
           <div className="cmCalendar">
             {days.map((day) => {
               const dayRows = byDate.get(day) ?? [];
+              const due = scheduledDeliveries.filter((campaign) => campaign.deadline === day);
               const isSelected = day === activeDate;
               return (
                 <section className="cmDay" key={day} data-selected={isSelected || undefined}>
@@ -977,6 +1055,11 @@ export default function ContentManager({
                   </button>
 
                   <div className="cmDayCards">
+                    {due.map((campaign) => (
+                      <Link key={campaign.id} className="cpCalendarDelivery" href={`/dashboard/campaigns/${campaign.id}`}>
+                        <span>Entrega</span><strong>{campaign.title}</strong>
+                      </Link>
+                    ))}
                     {dayRows.map((item) => (
                       <ContentCard
                         key={item.id}
@@ -999,6 +1082,11 @@ export default function ContentManager({
           </div>
         ) : (
           <>
+            {scheduledDeliveries.filter((campaign) => campaign.deadline === activeDate).map((campaign) => (
+              <Link key={campaign.id} className="cpDeliveryCue" href={`/dashboard/campaigns/${campaign.id}`}>
+                <span>Entrega</span><strong>{campaign.title}</strong>
+              </Link>
+            ))}
             {moveError ? <p className="cmError">{moveError}</p> : null}
             <div className="cmBoard" ref={boardRef} data-moving={moving || undefined}>
               {CONTENT_STAGES.map((column) => {
@@ -1044,6 +1132,9 @@ export default function ContentManager({
           item={editing}
           date={editing?.scheduledFor ?? editorDate}
           pillars={localPillars}
+          campaigns={campaigns}
+          initialCampaignId={initialCampaignId}
+          starter={starter}
           onClose={closeEditor}
           onSaved={saved}
         />

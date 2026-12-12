@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { isCurrent, sectionFor, type NavItem } from './nav';
 
-/** Navegação interna das duas áreas atuais do CarolOS. */
+/** Navegação interna das áreas do CarolOS. */
 export default function SectionNav() {
   const path = usePathname();
   const section = sectionFor(path);
@@ -12,7 +12,8 @@ export default function SectionNav() {
 
   const loud = section.items.filter((i) => !i.quiet);
   const quiet = section.items.filter((i) => i.quiet);
-  const current = (item: NavItem) => item.exact ? path === item.href : isCurrent(path, item.href);
+  const active = [...section.items].reverse().find((item) => item.exact ? path === item.href : isCurrent(path, item.href));
+  const current = (item: NavItem) => item.href === active?.href;
   const openQuiet = quiet.find(current);
 
   return (

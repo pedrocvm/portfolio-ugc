@@ -17,6 +17,7 @@ const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const contentSchema = z.object({
   id: z.string().uuid().optional(),
   pillarId: z.string().uuid('Pilar inválido.'),
+  campaignId: z.uuid().nullable().optional(),
   format: z.string().max(80),
   subject: z.string().trim().min(1, 'Informe o assunto.').max(240),
   script: z.string().max(30000),
@@ -29,6 +30,7 @@ const pillarNameSchema = z.string().trim().min(1, 'Informe o nome do pilar.').ma
 const refresh = () => {
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/content');
+  revalidatePath('/dashboard/campaigns', 'layout');
 };
 
 export type ContentActionResult = { ok: true } | { ok: false; error: string };

@@ -2,20 +2,20 @@ import type { ContentPillar } from '@/modules/content-board/domain';
 
 /** Context for the current, simplified content manager. Old commercial
  * pipelines and their fixed pillars must never override this context. */
-export const REFERENCE_CONTEXT_VERSION = 'carol-references-2026-10-04-v1';
+export const REFERENCE_CONTEXT_VERSION = 'carol-references-2026-12-12-v2';
 
 export const DEFAULT_REFERENCE_REALITY = [
   'Sou a Carol Queiroz, criadora brasileira e moro em Braga, Portugal.',
-  'Quero construir meu perfil pessoal e minha presença como microinfluenciadora.',
-  'Compartilho minha jornada real em UGC e quero ser uma referência para quem está começando, sem assumir o papel de mentora.',
-  'Prefiro produzir sozinha, com o celular, e gravar em casa quando fizer sentido. Conteúdos sobre Braga podem acontecer fora de casa.',
-  'Meu interesse comercial em Tech UGC e Canvas UGC está em SaaS e aplicativos que atendem negócios locais. Essas são modalidades comerciais, não formatos de publicação.',
+  'Mostro meu trabalho em UGC Tech Canvas. Faço vídeos para aplicativos e software, com linguagem orgânica e demonstrações de produto.',
+  'Quero mostrar demos, escolhas criativas e bastidores reais de campanhas, com a minha voz de creator.',
+  'Prefiro produzir sozinha, com o celular, e usar gravação de tela quando fizer sentido.',
   'Não invente experiências, clientes, resultados, compras, equipamentos ou disponibilidade. Pergunte o que ainda precisa ser confirmado.',
 ].join('\n\n');
 
 export const REFERENCE_EDITORIAL_METHOD = [
   'Organize a proposta por Tema central, Assunto, Zona e Formato, nessa ordem.',
-  'Tema central vem dos temas ativos fornecidos pelo CMS. Não use temas fixos de versões antigas do sistema.',
+  'Use UGC Tech Canvas como recorte editorial para apps e software. Adapte a referência a uma demonstração, decisão criativa ou caso real nesse recorte. Quando a referência não servir ao recorte, explicite a incompatibilidade.',
+  'Tema central vem dos temas ativos fornecidos pelo CMS. Prefira UGC Tech Canvas quando esse tema estiver disponível.',
   'Z1 significa Atração. O conteúdo funciona para quem nunca viu a Carol e não depende de contexto anterior.',
   'Z2 significa Retenção. O conteúdo cria continuidade, recorrência e um motivo para acompanhar.',
   'Z3 significa Conexão. Aproxima as pessoas da Carol por opiniões, gostos, histórias e personalidade.',

@@ -24,6 +24,7 @@ export const CONTENT_STAGES: readonly {
 export type ContentBoardItem = {
   id: string;
   pillarId: string;
+  campaignId?: string | null;
   pillarName: string;
   format: string;
   subject: string;
@@ -236,6 +237,14 @@ export function serializeScript(doc: ScriptDoc): string {
  *  Três coisas diferentes cabem na mesma coluna de texto: a direção entre
  *  colchetes, a fala entre aspas e a nota solta. Separá-las é o que permite
  *  pintar cada uma à sua maneira — e é regra pura, por isso vive aqui. */
+export const TECH_CANVAS_STARTERS = [
+  { title: 'Demo de app', zone: 'z1', structure: 'Situação de uso → ação na tela → benefício comprovado.' },
+  { title: 'Bastidor de roteiro', zone: 'z2', structure: 'Abertura que saiu → escolha que mudou → razão do teste.' },
+  { title: 'Case de campanha', zone: 'z3', structure: 'Contexto do app → decisão criativa → resultado disponível ou aprendizado.' },
+] as const;
+
+export type TechCanvasStarter = (typeof TECH_CANVAS_STARTERS)[number];
+
 export type ScriptLineKind = 'direction' | 'speech' | 'note';
 export type ScriptLine = { kind: ScriptLineKind; text: string };
 

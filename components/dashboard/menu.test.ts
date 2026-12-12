@@ -34,8 +34,8 @@ function routes(dir: string, prefix = ''): string[] {
   });
 }
 
-test('a área privada só tem Conteúdo e O site', () => {
-  assert.deepEqual(SECTIONS.map((s) => s.label), ['Conteúdo', 'O site']);
+test('a área privada tem Conteúdo, Campanhas e O site', () => {
+  assert.deepEqual(SECTIONS.map((s) => s.label), ['Conteúdo', 'Campanhas', 'O site']);
   assert.equal(UTILITY.length, 0);
 });
 
@@ -56,6 +56,7 @@ test('as subáreas do site continuam dentro de O site', () => {
   assert.equal(sectionFor('/dashboard/site/library')?.id, 'site');
   assert.equal(sectionFor('/dashboard/site/links')?.id, 'site');
   assert.equal(sectionFor('/dashboard/content')?.id, 'content');
+  assert.equal(sectionFor('/dashboard/campaigns/finance')?.id, 'campaigns');
 });
 
 test('uma seção não acende a outra', () => {

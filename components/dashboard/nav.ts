@@ -1,9 +1,4 @@
-/** Navegação privada do CarolOS.
- *
- * A Carol usa duas coisas: a estratégia/produção de conteúdo e o gerenciador
- * do site público. Tudo o que existia como CRM, prospecção, inbox, dinheiro ou
- * operação comercial saiu da experiência. Se uma nova área não resolver um
- * uso real dela, não entra aqui. */
+/** Navegação privada do CarolOS. */
 
 export type NavItem = {
   href: string;
@@ -27,6 +22,15 @@ export const SECTIONS: readonly Section[] = [
     items: [
       { href: '/dashboard/content', label: 'Calendário', exact: true },
       { href: '/dashboard/content/references', label: 'Referências' },
+    ],
+  },
+  {
+    id: 'campaigns',
+    label: 'Campanhas',
+    href: '/dashboard/campaigns',
+    items: [
+      { href: '/dashboard/campaigns', label: 'Campanhas' },
+      { href: '/dashboard/campaigns/finance', label: 'Financeiro' },
     ],
   },
   {

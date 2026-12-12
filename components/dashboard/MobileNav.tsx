@@ -13,6 +13,9 @@ const ICON = {
       <path d="m10 9.4 4.6 2.6-4.6 2.6z" />
     </>
   ),
+  campaigns: (
+    <path d="M5 8h14v11H5zM9 8V5h6v3m-10 5h14m-9 0v2h4v-2" />
+  ),
   site: (
     <>
       <path d="M4.5 5.5h15v13h-15z" />
@@ -70,7 +73,7 @@ export default function MobileNav({
             href={s.href}
             aria-current={here?.id === s.id ? 'page' : undefined}
           >
-            <Glyph name={s.id as 'content' | 'site'} />
+            <Glyph name={s.id as 'content' | 'campaigns' | 'site'} />
             <span>{s.label}</span>
           </Link>
         ))}
