@@ -32,7 +32,10 @@ export default async function CampaignPage({
       <Link className="cpBack" href="/dashboard/campaigns">← Campanhas</Link>
       <header className="cmTop">
         <div><span className="cmEyebrow">{campaign.brandName}</span><h1>{campaign.title}</h1></div>
-        {isOpenCampaign(campaign) && <Link className="cmGhostBtn" href={`/dashboard/content?campaign=${id}`}>Criar roteiro</Link>}
+        <div className="cmTopActions">
+          {isOpenCampaign(campaign) && <Link className="cmGhostBtn" href={`/dashboard/content/workshop?campaign=${id}`}>Criar roteiro</Link>}
+          <Link className="cmGhostBtn" href={`/dashboard/campaigns?new=1&duplicate=${id}`}>Duplicar</Link>
+        </div>
       </header>
       <p className="cpFocusLine"><strong>{CAMPAIGN_STEPS[campaign.status][0]}</strong> <span>{campaign.nextStep || CAMPAIGN_STEPS[campaign.status][1]}</span></p>
 

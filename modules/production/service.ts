@@ -105,7 +105,7 @@ export async function startCollaboration(
       brand_id: opp.brand_id,
       title: opp.title || opp.product_name || 'Colaboração',
       status: 'accepted',
-      compensation_model: opp.commercial_model === 'unclear' ? 'unclear' : opp.commercial_model,
+      compensation_model: ['paid', 'barter', 'reimbursement', 'hybrid'].includes(opp.commercial_model) ? opp.commercial_model : 'unclear',
       accepted_at: opp.won_at ?? new Date().toISOString(),
     })
     .select('id')

@@ -6,7 +6,7 @@ import type { Campaign, CampaignPayment } from './domain';
 export async function listCampaigns(): Promise<Campaign[]> {
   const db = await supabaseServer();
   const { data, error } = await db.from('collaboration')
-    .select('id, brand_id, title, status, compensation_model, deadline_at, deliverables_note, next_step, notes, updated_at, brand:brand_id(name)')
+    .select('id, brand_id, title, status, compensation_model, deadline_at, deliverables_note, next_step, notes, production_format, production_cadence, booked_through, updated_at, brand:brand_id(name)')
     .order('deadline_at', { nullsFirst: false })
     .order('created_at', { ascending: false });
   if (error) throw new Error('Não foi possível carregar as campanhas.');
@@ -21,6 +21,9 @@ export async function listCampaigns(): Promise<Campaign[]> {
     deliverables: row.deliverables_note,
     nextStep: row.next_step,
     notes: row.notes,
+    format: row.production_format,
+    cadence: row.production_cadence,
+    bookedThrough: row.booked_through,
     updatedAt: row.updated_at,
   }));
 }

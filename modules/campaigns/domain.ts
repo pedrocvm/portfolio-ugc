@@ -35,6 +35,10 @@ export const CAMPAIGN_CURRENCIES = ['EUR', 'USD', 'GBP', 'BRL'] as const satisfi
 
 export type PaymentKind = keyof typeof PAYMENT_KINDS;
 
+export const CAMPAIGN_CADENCE = {
+  once: 'Pontual', daily: 'Diária', weekly: 'Semanal', monthly: 'Mensal',
+} as const;
+
 export type Campaign = {
   id: string;
   brandId: string;
@@ -43,6 +47,9 @@ export type Campaign = {
   status: CollaborationStatus;
   compensation: keyof typeof COMPENSATION;
   deadline: string | null;
+  format?: string;
+  cadence?: string;
+  bookedThrough?: string;
   deliverables: string;
   nextStep: string;
   notes: string;

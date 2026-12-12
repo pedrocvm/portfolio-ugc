@@ -27,6 +27,9 @@ const campaignForm = z.object({
   status: z.enum(COLLABORATION_STATUS),
   compensation: z.enum(Object.keys(COMPENSATION) as (keyof typeof COMPENSATION)[]),
   deadline: date,
+  format: short(100).default(''),
+  cadence: z.enum(['once', 'daily', 'weekly', 'monthly']).default('once'),
+  bookedThrough: short(100).default(''),
   deliverables: short(1600),
   nextStep: short(160),
   notes: short(4000),
@@ -42,7 +45,7 @@ export async function saveCampaign(_state: FormResult, formData: FormData): Prom
 
   if (!entry.version) {
     if (!entry.brand) return { error: 'Informe a marca da campanha.' };
-    const { error } = await db.rpc('carolos_create_campaign', {
+    const { error } = await db.rpc('carolos_create_studio_campaign', {
       campaign_id: entry.id,
       brand_name: entry.brand,
       campaign_title: entry.name,
@@ -52,6 +55,9 @@ export async function saveCampaign(_state: FormResult, formData: FormData): Prom
       deliverables: entry.deliverables,
       next_action: entry.nextStep,
       campaign_notes: entry.notes,
+      production_format: entry.format,
+      production_cadence: entry.cadence,
+      booked_through: entry.bookedThrough,
     });
     if (error?.code === 'P0003') return { error: 'Há mais de uma marca com esse nome no histórico.' };
     if (error) return { error: 'Não foi possível criar a campanha. Tente novamente.' };
@@ -72,6 +78,9 @@ export async function saveCampaign(_state: FormResult, formData: FormData): Prom
     deliverables_note: entry.deliverables,
     next_step: entry.nextStep,
     notes: entry.notes,
+    production_format: entry.format,
+    production_cadence: entry.cadence,
+    booked_through: entry.bookedThrough,
     closed_at: entry.status === 'closed' ? current.closed_at ?? new Date().toISOString() : null,
   }).eq('id', entry.id).eq('updated_at', entry.version).select('id').maybeSingle();
   if (error) return { error: 'Não foi possível salvar a campanha.' };

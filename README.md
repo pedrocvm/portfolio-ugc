@@ -9,15 +9,13 @@ Next.js App Router + TypeScript + Supabase, com deploy na Vercel.
 
 ## Escopo atual
 
-O CarolOS foi reduzido de propósito.
+A área privada abre em `/dashboard` com a próxima ação, os prazos, o dinheiro do mês e o andamento da prospecção.
 
-O produto cobre o trabalho editorial e as campanhas confirmadas da Carol.
-
-- **Conteúdo** com calendário semanal, Kanban diário, referências e pontos de partida para roteiros de UGC Tech Canvas.
-- **Campanhas** com entregáveis, próxima ação e peças vinculadas. O financeiro registra parcelas, recebimentos e metas, separando receitas por moeda de permutas e reembolsos.
-- **O site** com editor, biblioteca de mídia e links do portfólio público.
-
-Não reintroduza uma área antiga só porque o código histórico ainda existe. Uma feature volta apenas depois de existir uso real para ela.
+- **Hoje, Tarefas e Agenda** reúnem prioridades, retornos a marcas, prazos, compromissos e recebimentos.
+- **Marcas, Abordagem e Prospecção** usam a base privada da Carol. As ferramentas comerciais incluem pitches editáveis, cálculo de orçamento com valores informados e minutas. O contato é registrado pela usuária.
+- **Conteúdo** inclui calendário editorial, referências e roteiros UGC Tech Canvas que podem virar peças agendadas.
+- **Campanhas e Financeiro** incluem quadro, entregáveis, parcelas, recebimentos, permutas, reembolsos, metas e exportação CSV por mês. Os totais aparecem por moeda.
+- **Portfólio** tem editor, biblioteca de mídia e links. **Recursos e ajuda** reúne referências e pedidos internos.
 
 ## Conteúdo
 

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SECTIONS, isCurrent, sectionFor } from './nav';
+import { MOBILE_SECTIONS, SECTIONS, sectionFor } from './nav';
 import { useExit } from './useExit';
 
 const ICON = {
@@ -16,10 +16,9 @@ const ICON = {
   campaigns: (
     <path d="M5 8h14v11H5zM9 8V5h6v3m-10 5h14m-9 0v2h4v-2" />
   ),
-  site: (
+  home: (
     <>
-      <path d="M4.5 5.5h15v13h-15z" />
-      <path d="M4.5 9h15M8 7.2h.1M10.5 7.2h.1" />
+      <path d="m3.5 10 8.5-6 8.5 6M6 9v10h12V9m-8 10v-5h4v5" />
     </>
   ),
   more: (
@@ -49,17 +48,37 @@ export default function MobileNav({
   const path = usePathname();
   const here = sectionFor(path);
   const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const { closing, close } = useExit(() => setOpen(false), 260);
 
   useEffect(() => {
     if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    const trigger = opener.current;
+    const dialog = panel.current;
     document.body.style.overflow = 'hidden';
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') close();
+    dialog?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') close();
+      if (event.key !== 'Tab') return;
+      const stops = dialog?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+      if (!stops?.length) return;
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === dialog)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
     document.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus({ preventScroll: true });
       document.removeEventListener('keydown', onKey);
     };
   }, [open, close]);
@@ -67,18 +86,18 @@ export default function MobileNav({
   return (
     <>
       <nav className="tabbar" aria-label="Áreas">
-        {SECTIONS.map((s) => (
+        {MOBILE_SECTIONS.map((s) => (
           <Link
             key={s.id}
             href={s.href}
             aria-current={here?.id === s.id ? 'page' : undefined}
           >
-            <Glyph name={s.id as 'content' | 'campaigns' | 'site'} />
+            <Glyph name={s.id as 'content' | 'campaigns' | 'home'} />
             <span>{s.label}</span>
           </Link>
         ))}
 
-        <button type="button" aria-expanded={open} onClick={() => setOpen(true)}>
+        <button type="button" ref={opener} aria-haspopup="dialog" aria-expanded={open} data-active={here && !MOBILE_SECTIONS.some((section) => section.id === here.id) || undefined} onClick={() => setOpen(true)}>
           <Glyph name="more" />
           <span>Mais</span>
         </button>
@@ -87,26 +106,20 @@ export default function MobileNav({
       {open ? (
         <div className="sheet-more" data-closing={closing || undefined}>
           <button className="pickScrim" type="button" aria-label="Fechar" onClick={close} />
-          <div className="moreBox" role="dialog" aria-modal="true" aria-label="Mais">
+          <div ref={panel} tabIndex={-1} className="moreBox" role="dialog" aria-modal="true" aria-label="Mais">
             <span className="moreGrab" aria-hidden="true" />
 
-            {here?.items.length ? (
-              <div className="moreGroup">
-                <span className="moreLabel">{here.label}</span>
-                <div className="moreList">
-                  {here.items.map((m) => (
-                    <Link
-                      key={m.href}
-                      href={m.href}
-                      aria-current={(m.exact ? path === m.href : isCurrent(path, m.href)) ? 'page' : undefined}
-                      onClick={close}
-                    >
-                      {m.label}
-                    </Link>
-                  ))}
-                </div>
+            <div className="moreGroup">
+              <span className="moreLabel">Carol OS</span>
+              <div className="moreList">
+                {SECTIONS.filter((section) => !MOBILE_SECTIONS.includes(section)).map((section) => (
+                  <Link key={section.id} href={section.href} onClick={close}
+                    aria-current={here?.id === section.id ? 'page' : undefined}>
+                    {section.label}
+                  </Link>
+                ))}
               </div>
-            ) : null}
+            </div>
 
             <div className="moreOut">{onSignOut}</div>
           </div>

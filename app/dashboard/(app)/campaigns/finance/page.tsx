@@ -101,7 +101,11 @@ export default async function FinancePage({ searchParams }: {
                   <strong>{campaignMoney(row.amountCents, row.currency)}</strong>
                   <span className="cpMeta">{PAYMENT_KINDS[row.kind]} · {paymentStatus(row, today)}{date ? ` · ${shortDate(date)}` : ''}</span>
                 </div>
-                {row.campaignId && <Link href={`/dashboard/campaigns/${row.campaignId}#pagamentos`}>Abrir campanha</Link>}
+                {row.campaignId && <Link href={isOpenPayment(row) && row.kind !== 'barter'
+                  ? `/dashboard/campaigns/${row.campaignId}?payment=${row.id}&received=1#payment-form`
+                  : `/dashboard/campaigns/${row.campaignId}#pagamentos`}>
+                  {isOpenPayment(row) && row.kind !== 'barter' ? 'Registrar recebimento' : 'Abrir campanha'}
+                </Link>}
               </li>
               );
             })}

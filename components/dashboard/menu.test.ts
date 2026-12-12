@@ -34,8 +34,8 @@ function routes(dir: string, prefix = ''): string[] {
   });
 }
 
-test('a área privada tem Conteúdo, Campanhas e O site', () => {
-  assert.deepEqual(SECTIONS.map((s) => s.label), ['Conteúdo', 'Campanhas', 'O site']);
+test('a central dá acesso a todos os fluxos de trabalho', () => {
+  assert.deepEqual(SECTIONS.map((s) => s.label), ['Hoje', 'Tarefas', 'Agenda', 'Conteúdo', 'Campanhas', 'Financeiro', 'Marcas', 'Prospecção', 'Abordagem', 'Portfólio', 'Recursos e ajuda']);
   assert.equal(UTILITY.length, 0);
 });
 
@@ -56,7 +56,7 @@ test('as subáreas do site continuam dentro de O site', () => {
   assert.equal(sectionFor('/dashboard/site/library')?.id, 'site');
   assert.equal(sectionFor('/dashboard/site/links')?.id, 'site');
   assert.equal(sectionFor('/dashboard/content')?.id, 'content');
-  assert.equal(sectionFor('/dashboard/campaigns/finance')?.id, 'campaigns');
+  assert.equal(sectionFor('/dashboard/campaigns/finance')?.id, 'finance');
 });
 
 test('uma seção não acende a outra', () => {

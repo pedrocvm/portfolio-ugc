@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { supabaseServer } from '@/lib/supabase/server';
 import ContentManager from '@/components/dashboard/ContentManager';
 import { requireUser } from '@/lib/auth';
 import { listCampaigns } from '@/modules/campaigns/service';
@@ -54,7 +56,7 @@ const todayInLisbon = () => {
 export default async function ContentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; date?: string; campaign?: string; piece?: string }>;
+  searchParams: Promise<{ view?: string; date?: string; campaign?: string; piece?: string; script?: string }>;
 }) {
   await requireUser();
   const params = await searchParams;
@@ -75,19 +77,25 @@ export default async function ContentPage({
     listCampaigns(),
   ]);
 
-  const activeCampaign = campaigns.find((campaign) => campaign.id === params.campaign && isOpenCampaign(campaign));
+  const scriptId = z.uuid().safeParse(params.script);
+  const draft = scriptId.success
+    ? (await (await supabaseServer()).from('studio_material').select('id,title,body,collaboration_id')
+        .eq('id', scriptId.data).eq('kind', 'script').eq('archived', false).maybeSingle()).data
+    : null;
+  const activeCampaign = campaigns.find((campaign) => campaign.id === (draft?.collaboration_id ?? params.campaign) && isOpenCampaign(campaign));
 
   const initialPiece = items.find((item) => item.id === params.piece);
 
   return (
     <ContentManager
-      key={`${from}:${activeCampaign?.id ?? initialPiece?.id ?? ''}`}
+      key={`${from}:${activeCampaign?.id ?? initialPiece?.id ?? draft?.id ?? ''}`}
       items={items}
       pillars={pillars}
       nextItem={nextItem}
       campaigns={campaigns}
       initialCampaignId={activeCampaign?.id ?? null}
       initialPiece={initialPiece}
+      initialScript={draft ? { title: draft.title, body: draft.body } : undefined}
       today={today}
       view={view}
       selectedDate={selectedDate}

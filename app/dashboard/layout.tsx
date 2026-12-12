@@ -4,6 +4,7 @@ import './content-manager.css';
 import './admin-theme.css';
 import './saved-references.css';
 import './campaigns.css';
+import './studio.css';
 
 const adminSerif = Cormorant_Garamond({
   subsets: ['latin'],

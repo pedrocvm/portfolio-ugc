@@ -14,6 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
+      studio_task: {
+        Row: {
+          id: string
+          title: string
+          description: string
+          kind: string
+          state: string
+          priority: number
+          due_on: string | null
+          starts_at: string | null
+          collaboration_id: string | null
+          source_key: string | null
+          done_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          description?: string
+          kind?: string
+          state?: string
+          priority?: number
+          due_on?: string | null
+          starts_at?: string | null
+          collaboration_id?: string | null
+          source_key?: string | null
+          done_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          description?: string
+          kind?: string
+          state?: string
+          priority?: number
+          due_on?: string | null
+          starts_at?: string | null
+          collaboration_id?: string | null
+          source_key?: string | null
+          done_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      studio_material: {
+        Row: {
+          id: string
+          title: string
+          kind: string
+          body: string
+          link_url: string
+          brand_id: string | null
+          collaboration_id: string | null
+          archived: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          kind: string
+          body?: string
+          link_url?: string
+          brand_id?: string | null
+          collaboration_id?: string | null
+          archived?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          kind?: string
+          body?: string
+          link_url?: string
+          brand_id?: string | null
+          collaboration_id?: string | null
+          archived?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       action_item: {
         Row: {
           brand_id: string | null
@@ -1424,6 +1511,9 @@ export type Database = {
           created_at: string
           deadline_at: string | null
           deliverables_note: string
+          production_format: string
+          production_cadence: string
+          booked_through: string
           next_step: string
           gate_blockers: string[]
           id: string
@@ -1450,6 +1540,9 @@ export type Database = {
           created_at?: string
           deadline_at?: string | null
           deliverables_note?: string
+          production_format?: string
+          production_cadence?: string
+          booked_through?: string
           next_step?: string
           gate_blockers?: string[]
           id?: string
@@ -1476,6 +1569,9 @@ export type Database = {
           created_at?: string
           deadline_at?: string | null
           deliverables_note?: string
+          production_format?: string
+          production_cadence?: string
+          booked_through?: string
           next_step?: string
           gate_blockers?: string[]
           id?: string
@@ -4407,6 +4503,9 @@ export type Database = {
           loss_reason: string | null
           lost_at: string | null
           next_action_due_at: string | null
+          outreach_channel: string
+          first_contact_on: string | null
+          workspace_notes: string
           next_action_text: string
           primary_contact_id: string | null
           priority: string
@@ -4432,6 +4531,9 @@ export type Database = {
           loss_reason?: string | null
           lost_at?: string | null
           next_action_due_at?: string | null
+          outreach_channel?: string
+          first_contact_on?: string | null
+          workspace_notes?: string
           next_action_text?: string
           primary_contact_id?: string | null
           priority?: string
@@ -4457,6 +4559,9 @@ export type Database = {
           loss_reason?: string | null
           lost_at?: string | null
           next_action_due_at?: string | null
+          outreach_channel?: string
+          first_contact_on?: string | null
+          workspace_notes?: string
           next_action_text?: string
           primary_contact_id?: string | null
           priority?: string
@@ -6348,6 +6453,23 @@ export type Database = {
           compensation: string
           deadline: string | null
           deliverables: string
+          next_action: string
+          campaign_notes: string
+        }
+        Returns: string
+      }
+      carolos_create_studio_campaign: {
+        Args: {
+          campaign_id: string
+          brand_name: string
+          campaign_title: string
+          campaign_status: string
+          compensation: string
+          deadline: string | null
+          deliverables: string
+          production_format: string
+          production_cadence: string
+          booked_through: string
           next_action: string
           campaign_notes: string
         }

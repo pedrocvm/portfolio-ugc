@@ -298,6 +298,7 @@ function Editor({
   pillars,
   campaigns,
   initialCampaignId,
+  initialScript,
   starter,
   onClose,
   onSaved,
@@ -307,6 +308,7 @@ function Editor({
   pillars: ContentPillar[];
   campaigns: Campaign[];
   initialCampaignId: string | null;
+  initialScript?: { title: string; body: string };
   starter: TechCanvasStarter | null;
   onClose: () => void;
   onSaved: () => void;
@@ -314,16 +316,16 @@ function Editor({
   const [tab, setTab] = useState<EditorTab>('piece');
   const [pillarId, setPillarId] = useState(item?.pillarId || pillars[0]?.id || '');
   const [format, setFormat] = useState(item?.format ?? '');
-  const [subject, setSubject] = useState(item?.subject ?? '');
+  const [subject, setSubject] = useState(item?.subject ?? initialScript?.title ?? '');
   const [campaignId, setCampaignId] = useState(item?.campaignId ?? initialCampaignId ?? '');
   const [doc, setDoc] = useState<ScriptDoc>(() =>
-    item ? parseScript(item.script) : starter ? { ...EMPTY_SCRIPT, zone: starter.zone, structure: starter.structure } : EMPTY_SCRIPT,
+    item ? parseScript(item.script) : initialScript ? { ...EMPTY_SCRIPT, body: initialScript.body } : starter ? { ...EMPTY_SCRIPT, zone: starter.zone, structure: starter.structure } : EMPTY_SCRIPT,
   );
   // Quem abre uma peça que já tem roteiro quase sempre vai gravá-la, não
   // reescrevê-la. Quem abre uma vazia só pode escrever.
   const [reading, setReading] = useState(() => Boolean(doc.body.trim()));
   const [scheduledFor, setScheduledFor] = useState(item?.scheduledFor ?? date);
-  const [stage, setStage] = useState<ContentStage>(item?.stage ?? 'idea');
+  const [stage, setStage] = useState<ContentStage>(item?.stage ?? (initialScript ? 'script' : 'idea'));
   const [error, setError] = useState('');
   const [pending, startTransition] = useTransition();
 
@@ -813,6 +815,7 @@ export default function ContentManager({
   campaigns,
   initialCampaignId,
   initialPiece,
+  initialScript,
   today,
   view,
   selectedDate,
@@ -822,6 +825,7 @@ export default function ContentManager({
   nextItem: ContentBoardItem | null;
   campaigns: Campaign[];
   initialCampaignId: string | null;
+  initialScript?: { title: string; body: string };
   initialPiece?: ContentBoardItem;
   today: string;
   view: View;
@@ -831,7 +835,7 @@ export default function ContentManager({
   const [activeView, setActiveView] = useState<View>(view);
   const [activeDate, setActiveDate] = useState(selectedDate);
   const [localPillars, setLocalPillars] = useState(pillars);
-  const [editing, setEditing] = useState<ContentBoardItem | null | undefined>(initialPiece ?? (initialCampaignId ? null : undefined));
+  const [editing, setEditing] = useState<ContentBoardItem | null | undefined>(initialPiece ?? (initialCampaignId || initialScript ? null : undefined));
   const [starter, setStarter] = useState<TechCanvasStarter | null>(null);
   const [managingPillars, setManagingPillars] = useState(false);
   const [editorDate, setEditorDate] = useState(selectedDate);
@@ -911,7 +915,7 @@ export default function ContentManager({
 
   const closeEditor = () => {
     setEditing(undefined);
-    if (initialCampaignId || initialPiece) router.replace(href(activeView, activeDate), { scroll: false });
+    if (initialCampaignId || initialPiece || initialScript) router.replace(href(activeView, activeDate), { scroll: false });
   };
 
   const saved = () => {
@@ -1134,6 +1138,7 @@ export default function ContentManager({
           pillars={localPillars}
           campaigns={campaigns}
           initialCampaignId={initialCampaignId}
+          initialScript={initialScript}
           starter={starter}
           onClose={closeEditor}
           onSaved={saved}
