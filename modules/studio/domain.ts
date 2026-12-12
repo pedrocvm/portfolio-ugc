@@ -39,6 +39,7 @@ export type Lead = {
   next_action_due_at: string | null;
   next_action_text: string;
   workspace_notes: string;
+  studio_enabled: boolean;
   expected_cash_cents: number | null;
   currency: string;
   won_at: string | null;

@@ -107,7 +107,7 @@ export function LeadForm({ id, lead, brands, defaultBrand, defaultChannel }: {
   if (lead?.source && !Object.hasOwn(STUDIO_ORIGINS, lead.source)) sources.push([lead.source, lead.source]);
   const currencies: string[] = [...CAMPAIGN_CURRENCIES];
   if (lead && !currencies.includes(lead.currency)) currencies.push(lead.currency);
-  return <StudioForm submit={saveStudioLead} button="Salvar oportunidade">
+  return <StudioForm submit={saveStudioLead} button={lead && !lead.studio_enabled ? "Trazer para o quadro" : "Salvar oportunidade"}>
     <RecordFields id={id} version={lead?.updated_at} />
     <SelectField label="Marca" name="brand" options={brands.map(({ id, label }) => [id, label])}
       blank="Selecione" value={lead?.brand_id ?? defaultBrand} required locked={Boolean(lead)} />

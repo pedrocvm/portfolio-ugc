@@ -12,7 +12,7 @@ export default async function OutreachPage({ searchParams }: {
   searchParams: Promise<{ region?: string; channel?: string; niche?: string; state?: string }>;
 }) {
   await requireUser();
-  const [params, brands, leads] = await Promise.all([searchParams, listStudioBrands(), listStudioLeads()]);
+  const [params, brands, leads] = await Promise.all([searchParams, listStudioBrands(), listStudioLeads(true)]);
   const available = brands.filter((brand) => brand.status === 'active' || brand.status === 'nurture');
   const contacted = new Set(leads.filter((lead) => lead.first_contact_on || ['outreach','replied','commercial_qualification','proposal','negotiation','won'].includes(lead.stage)).map((lead) => lead.brand_id));
   const options = (values: Array<string | null>) => [...new Set(values.filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b));

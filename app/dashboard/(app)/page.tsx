@@ -36,10 +36,10 @@ export default async function DashboardPage() {
       action={<Link className="stButton stSecondary" href="/dashboard/tasks?new=1">+ Nova tarefa</Link>} />
     <div className="stHomeTop">
       <section className="stFocus" aria-labelledby="st-focus-title">
-        <p className="stKicker">Próxima ação</p>
-        <h2 id="st-focus-title">{next?.title ?? 'Tudo em dia por aqui'}</h2>
-        <p>{next ? `${next.context} · ${work.length} ${work.length === 1 ? 'ação aberta' : 'ações abertas'} na fila de hoje` : 'Abra a agenda para organizar os próximos compromissos.'}</p>
-        <Link className="stFocusButton" href={next?.href ?? '/dashboard/agenda'}>{next ? 'Começar agora' : 'Abrir agenda'} <span aria-hidden="true">→</span></Link>
+        <p className="stKicker">{next ? 'Próxima ação' : 'Perfil da Carol'}</p>
+        <h2 id="st-focus-title">{next?.title ?? 'Planeje sua próxima demonstração'}</h2>
+        <p>{next ? `${next.context} · ${work.length} ${work.length === 1 ? 'ação aberta' : 'ações abertas'} na fila de hoje` : 'Monte um roteiro Tech Canvas e escolha quando publicar no calendário editorial.'}</p>
+        <Link className="stFocusButton" href={next?.href ?? '/dashboard/content/workshop'}>{next ? 'Começar agora' : 'Criar roteiro'} <span aria-hidden="true">→</span></Link>
       </section>
       <StudioPanel title="Dinheiro do mês" action={<Link className="stTextLink" href="/dashboard/campaigns/finance">Financeiro →</Link>} className="stMoney">
         {monthTotals.length ? <ul className="stMoneyRows">{monthTotals.map((row) => <li key={row.currency}>

@@ -142,6 +142,7 @@ export async function saveStudioLead(_state: StudioResult, formData: FormData): 
     outreach_channel: entry.channel, first_contact_on: entry.firstContact,
     next_action_due_at: entry.followup ? `${entry.followup}T12:00:00Z` : null,
     next_action_text: entry.nextStep, workspace_notes: entry.notes, expected_cash_cents: cash,
+    studio_enabled: true,
     currency: entry.currency, last_activity_at: new Date().toISOString(),
   };
   if (entry.version) {

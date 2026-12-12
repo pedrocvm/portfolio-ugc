@@ -4505,6 +4505,7 @@ export type Database = {
           next_action_due_at: string | null
           outreach_channel: string
           first_contact_on: string | null
+          studio_enabled: boolean
           workspace_notes: string
           next_action_text: string
           primary_contact_id: string | null
@@ -4533,6 +4534,7 @@ export type Database = {
           next_action_due_at?: string | null
           outreach_channel?: string
           first_contact_on?: string | null
+          studio_enabled?: boolean
           workspace_notes?: string
           next_action_text?: string
           primary_contact_id?: string | null
@@ -4561,6 +4563,7 @@ export type Database = {
           next_action_due_at?: string | null
           outreach_channel?: string
           first_contact_on?: string | null
+          studio_enabled?: boolean
           workspace_notes?: string
           next_action_text?: string
           primary_contact_id?: string | null

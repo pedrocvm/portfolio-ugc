@@ -22,11 +22,12 @@ export async function listStudioBrands() {
   return data as StudioBrand[];
 }
 
-export async function listStudioLeads(): Promise<Lead[]> {
+export async function listStudioLeads(includeHistory = false): Promise<Lead[]> {
   const db = await supabaseServer();
-  const { data, error } = await db.from('opportunity')
-    .select('id,brand_id,title,stage,source,outreach_channel,first_contact_on,next_action_due_at,next_action_text,workspace_notes,expected_cash_cents,currency,won_at,updated_at,brand:brand_id(name)')
+  const query = db.from('opportunity')
+    .select('id,brand_id,title,stage,source,outreach_channel,first_contact_on,next_action_due_at,next_action_text,workspace_notes,studio_enabled,expected_cash_cents,currency,won_at,updated_at,brand:brand_id(name)')
     .order('updated_at', { ascending: false });
+  const { data, error } = await (includeHistory ? query : query.eq('studio_enabled', true));
   if (error) throw new Error('Não foi possível carregar a prospecção.');
   return data.map(({ brand, ...row }) => ({ ...row, brandName: brand?.name ?? 'Marca' }));
 }
